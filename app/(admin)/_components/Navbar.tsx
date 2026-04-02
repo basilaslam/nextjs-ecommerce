@@ -2,8 +2,8 @@ import Logo from "@/components/Logo";
 import React from "react";
 import CreateButton from "./create-button";
 import MobileSidebar from "./mobile-sidebar";
-import { UserButton } from "@clerk/nextjs";
 import Sidebar from "./Sidebar";
+import AdminUserButton from "./admin-user-button";
 
 const Navbar = () => {
   return (
@@ -17,17 +17,7 @@ const Navbar = () => {
       </div>
       <div className="flex items-center gap-x-4">
         <CreateButton />
-        <UserButton
-          afterSignOutUrl="/"
-          appearance={{
-            elements: {
-              avatarBox: {
-                height: 30,
-                width: 30,
-              },
-            },
-          }}
-        />
+        <AdminUserButton />
       </div>
     </nav>
   );

@@ -13,7 +13,6 @@ type initialState = {
   isAdmin: string;
   password: string;
   userName: string;
-  emailAdresses?: any[];
 };
 
 const NewUser = () => {
@@ -40,16 +39,17 @@ const NewUser = () => {
   const { data } = useQuery({
     queryKey: ["getUser"],
     queryFn: async () => {
-      const { data } = await axios.get(`/api/clerk/users/${categoryId}`);
+      const { data } = await axios.get(`/api/users/${categoryId}`);
       const mergedData = {
-        email: data.user.emailAddresses[0].emailAddress,
-        isAdmin: data.user.unsafeMetadata.isAdmin ? "Admin" : "User",
+        email: data.user.email,
+        isAdmin: data.user.role === "admin" ? "Admin" : "User",
         password: "",
-        userName: data.user.username ? data.user.username : data.user.firstName,
+        userName: data.user.name,
       };
       setFormData(mergedData);
       return data;
     },
+    enabled: !!categoryId,
   });
 
   const onSubmitHandler = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -87,11 +87,11 @@ const NewUser = () => {
     }
     try {
       if (categoryId) {
-        const res = await axios.put(`/api/clerk/users/${categoryId}`, formData);
+        const res = await axios.put(`/api/users/${categoryId}`, formData);
         toast.success("User succesfully edited.");
         router.push("/admin/users");
       } else {
-        const res = await axios.post(`/api/clerk/users/`, formData);
+        const res = await axios.post(`/api/users/`, formData);
         toast.success("Created user.");
         router.push("/admin/users");
       }
@@ -111,7 +111,6 @@ const NewUser = () => {
             <Input
               disabled={checkDisabled}
               value={formData.email}
-              // className="mb-6 bg-gray-100 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-gray-400 dark:focus:ring-blue-500 dark:focus:border-blue-500"
               type="text"
               name="email"
               size={40}

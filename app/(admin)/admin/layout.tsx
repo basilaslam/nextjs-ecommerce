@@ -1,17 +1,17 @@
 import Navbar from "../_components/Navbar";
 import Sidebar from "../_components/Sidebar";
 import { redirect } from "next/navigation";
-import { currentUser } from "@clerk/nextjs";
+import { getSession } from "@/lib/auth-server";
 
 export const metadata = {
   title: "Admin | Kemal Store",
-  description: `Admin for e-ecommerce, selling products, and new productivity`,
+  description: `Admin for e-commerce, selling products, and new productivity`,
 };
 
 const AdminLayout = async ({ children }: { children: React.ReactNode }) => {
-  const user = await currentUser();
+  const session = await getSession();
 
-  if (!user || !user.unsafeMetadata.isAdmin) {
+  if (!session?.user || session.user.role !== "admin") {
     redirect("/sign-in");
   }
 

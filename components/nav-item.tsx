@@ -1,12 +1,11 @@
 "use client";
-import { useUser } from "@clerk/nextjs";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
 
-const NavItem = () => {
+const NavItem = ({ isAdmin }: { isAdmin: boolean }) => {
   const pathname = usePathname();
-  const user = useUser();
 
   const routes = [
     {
@@ -26,8 +25,6 @@ const NavItem = () => {
       href: "/admin",
     },
   ];
-
-  const isAdmin = user.user && user.user.unsafeMetadata.isAdmin;
 
   return (
     <div className="flex items-center gap-2 mx-2 max-md:flex-col max-md:items-start max-md:mt-3">

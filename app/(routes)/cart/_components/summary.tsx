@@ -7,13 +7,13 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import LoadingDots from "./loading-dots";
-import { useAuth } from "@clerk/nextjs";
+import { useSession } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 
 const Summary = () => {
   const [loading, setLoading] = useState<boolean>(false);
 
-  const { userId } = useAuth();
+  const { data: session } = useSession();
   const router = useRouter();
 
   const searchParams = useSearchParams();
@@ -37,7 +37,7 @@ const Summary = () => {
 
   const onCheckout = async () => {
     setLoading(true);
-    if (!userId) {
+    if (!session?.user) {
       setLoading(false);
       return router.push("/sign-in");
     }

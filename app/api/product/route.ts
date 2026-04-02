@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
-import { auth } from "@clerk/nextjs";
+import { auth } from "@/lib/auth";
 import { s3Client } from "@/lib/s3";
 
 async function uploadFileToS3(file: any, fileName: any) {
@@ -23,9 +23,9 @@ async function uploadFileToS3(file: any, fileName: any) {
 }
 
 export async function POST(req: Request) {
-  const { userId } = auth();
+  const session = await auth.api.getSession({ headers: req.headers });
 
-  if (!userId) {
+  if (!session?.user) {
     return NextResponse.json({ error: "Unauthorized", status: 401 });
   }
 

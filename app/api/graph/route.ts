@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { auth } from "@clerk/nextjs";
+import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
 
 type GraphData = {
@@ -8,9 +8,9 @@ type GraphData = {
 };
 
 export async function GET(req: Request) {
-  const { userId } = auth();
+  const session = await auth.api.getSession({ headers: req.headers });
 
-  if (!userId) {
+  if (!session?.user) {
     return NextResponse.json({ error: "Unauthorized", status: 401 });
   }
 

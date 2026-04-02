@@ -1,19 +1,17 @@
 import Container from "./ui/container";
 import Logo from "./Logo";
 import NavbarActions from "./navbar-actions";
-import {
-  SignInButton,
-  SignUpButton,
-  UserButton,
-  currentUser,
-} from "@clerk/nextjs";
-import { Button } from "./ui/button";
 import NavbarSearch from "./navbar-search";
 import MobileSidebar from "@/app/(admin)/_components/mobile-sidebar";
 import NavItem from "./nav-item";
+import { getSession } from "@/lib/auth-server";
+import Link from "next/link";
+import { Button } from "./ui/button";
+import UserMenu from "./user-menu";
 
 const NavBar = async () => {
-  const user = await currentUser();
+  const session = await getSession();
+  const user = session?.user ?? null;
 
   return (
     <div className="border-b">
@@ -21,11 +19,11 @@ const NavBar = async () => {
         <div className="px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
           <MobileSidebar>
             <NavbarSearch />
-            <NavItem />
+            <NavItem isAdmin={user?.role === "admin"} />
           </MobileSidebar>
           <div className="flex items-center max-md:hidden">
             <Logo />
-            <NavItem />
+            <NavItem isAdmin={user?.role === "admin"} />
           </div>
           <div className="max-md:hidden">
             <NavbarSearch />
@@ -33,26 +31,14 @@ const NavBar = async () => {
           <div className="flex items-center">
             <NavbarActions />
             {user ? (
-              <div className="ml-2">
-                <UserButton
-                  afterSignOutUrl="/"
-                  appearance={{
-                    elements: {
-                      avatarBox: {
-                        height: 35,
-                        width: 35,
-                      },
-                    },
-                  }}
-                />
-              </div>
+              <UserMenu userName={user.name} />
             ) : (
               <div className="flex items-center gap-2 ml-2">
                 <Button className="rounded-sm" asChild>
-                  <SignUpButton />
+                  <Link href="/sign-up">Sign Up</Link>
                 </Button>
                 <Button className="rounded-sm" asChild>
-                  <SignInButton />
+                  <Link href="/sign-in">Sign In</Link>
                 </Button>
               </div>
             )}

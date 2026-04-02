@@ -12,7 +12,6 @@ import Paper from "@mui/material/Paper";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import Image from "next/image";
 import Link from "next/link";
 import formatDate from "@/app/utils/formateDate";
 import Spinner from "@/components/Spinner";
@@ -24,14 +23,12 @@ type UserData = {
 };
 
 type User = {
-  username?: string;
   id: string;
-  firstName?: string;
-  lastName?: string;
-  imageUrl?: string;
-  isAdmin?: boolean;
-  emailAddress: string;
-  createdAt: number;
+  name: string;
+  email: string;
+  role: string;
+  image?: string | null;
+  createdAt: string;
 };
 
 const UserTable = () => {
@@ -42,7 +39,7 @@ const UserTable = () => {
   const { error, data, isLoading } = useQuery({
     queryKey: ["users"],
     queryFn: async () => {
-      const res = await axios.get<UserData>("/api/clerk/users");
+      const res = await axios.get<UserData>("/api/users");
       const data = res.data.user;
       return data;
     },
@@ -50,7 +47,7 @@ const UserTable = () => {
 
   const deleteUser = async (id: string) => {
     try {
-      const res = await axios.delete(`/api/clerk/users/${id}`);
+      const res = await axios.delete(`/api/users/${id}`);
       queryClient.invalidateQueries({ queryKey: ["users"] });
       toast.success("User deleted");
     } catch (error) {
@@ -84,10 +81,6 @@ const UserTable = () => {
         <Table sx={{ minWidth: 650 }} aria-label="simple table">
           <TableHead>
             <TableRow>
-              <TableCell width={5}>
-                <p className="text-gray-700">Image</p>
-              </TableCell>
-
               <TableCell>
                 <p className="text-gray-700">Name</p>
               </TableCell>
@@ -106,34 +99,18 @@ const UserTable = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {currentProducts?.map((user: any) => {
-              const timestamp = user.createdAt;
-              const date = new Date(timestamp);
+            {currentProducts?.map((user: User) => {
+              const date = new Date(user.createdAt);
               return (
                 <TableRow
                   key={user.id}
                   sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
                 >
-                  <TableCell component="th" scope="row">
-                    <Image
-                      src={`${user?.imageUrl}`}
-                      alt="Product Image"
-                      className="border rounded-full"
-                      width={60}
-                      height={60}
-                    />
-                  </TableCell>
-                  <TableCell align="left">
-                    {user.username
-                      ? user.username
-                      : `${user?.firstName} ${user?.lastName}`}
-                  </TableCell>
+                  <TableCell align="left">{user.name}</TableCell>
                   <TableCell align="center">
-                    {user.unsafeMetadata.isAdmin ? "Admin" : "User"}
+                    {user.role === "admin" ? "Admin" : "User"}
                   </TableCell>
-                  <TableCell align="center">
-                    {user.emailAddresses[0].emailAddress}
-                  </TableCell>
+                  <TableCell align="center">{user.email}</TableCell>
                   <TableCell align="center">
                     <p>{formatDate(date.toString())}</p>
                   </TableCell>
